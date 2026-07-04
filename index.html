@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本史探究：明治政府の成立マスター</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: radial-gradient(circle, #fcfaf2 0%, #e8dec9 100%);
+            color: #2d3748;
+        }
+        .meiji-font {
+            font-family: 'Dela Gothic One', sans-serif;
+        }
+        .meiji-border {
+            border: 4px solid #8c2727;
+            box-shadow: 8px 8px 0px #2a080c;
+        }
+        .option-btn {
+            border: 2px solid #8c2727;
+            background-color: #fcfcfc;
+            box-shadow: 4px 4px 0px #8c2727;
+            transition: all 0.1s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #8c2727;
+            background-color: #fff9f0;
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #8c2727;
+        }
+        .correct-choice {
+            background-color: #d1fae5 !important;
+            border-color: #047857 !important;
+            color: #065f46 !important;
+        }
+        .incorrect-choice {
+            background-color: #fee2e2 !important;
+            border-color: #b91c1c !important;
+            color: #7f1d1d !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- クイズ アプリ本体 -->
+    <div id="app-container" class="w-full max-w-2xl bg-[#faf4e8] meiji-border rounded-2xl p-6 md:p-10 relative overflow-hidden">
+        
+        <!-- ヘッダー装飾（錦絵風の赤と金の境界ライン） -->
+        <div class="absolute top-0 left-0 w-full h-3 bg-[#8c2727]"></div>
+
+        <!-- 音声コントロール -->
+        <div class="absolute top-4 right-4 flex items-center gap-2 z-10">
+            <button id="bgm-toggle" class="bg-[#8c2727] hover:bg-[#a63232] text-white text-xs font-bold px-3 py-1.5 rounded-full transition flex items-center gap-1 shadow-md">
+                <span>🔇 BGM: 切</span>
+            </button>
+        </div>
+
+        <!-- ==================== スタート画面 ==================== -->
+        <div id="start-screen" class="space-y-6 pt-4 text-center">
+            <div class="text-center">
+                <span class="text-7xl">🌸</span>
+            </div>
+            <h1 class="meiji-font text-3xl md:text-5xl text-[#8c2727] tracking-wider">明治政府の成立</h1>
+            <p class="text-center text-xs md:text-sm font-bold text-amber-900 bg-[#f3e3ca] py-2 px-4 rounded border border-[#8c2727] inline-block">
+                〜 大政奉還から戊辰戦争、五箇条の御誓文、四民平等へ 〜
+            </p>
+
+            <div class="bg-[#f7f0e3] p-4 rounded-xl border-2 border-dashed border-[#8c2727]/60 text-stone-700 text-xs md:text-sm text-left space-y-2">
+                <p class="font-bold text-[#8c2727] text-base">📖 演習ガイダンス</p>
+                <p>・授業プリント<strong>「No.44 明治政府の成立」</strong>のすべての重要要素を網羅した全14問！</p>
+                <p>・大政奉還、王政復古、戊辰戦争の展開、五箇条の御誓文、身分制度の改革までを丁寧に解説。</p>
+                <p>・BGMは、Web Audio APIで生成した文明開化の華やかさと新時代の躍動をイメージしたオリジナル和洋折衷サウンドです。</p>
+            </div>
+
+            <div class="text-center pt-2">
+                <button id="start-btn" class="meiji-font bg-[#8c2727] hover:bg-[#a63232] text-white text-xl md:text-2xl py-4 px-12 rounded-full border-2 border-white shadow-[0_4px_10px_rgba(140,39,39,0.4)] transition-all active:scale-95 w-full md:w-auto">
+                    日本の夜明けへ！（開始）
+                </button>
+                <p class="mt-4 text-[10px] text-stone-500">※ボタンを押すとBGMがスタートします。音量調節にご注意ください。</p>
+            </div>
+        </div>
+
+        <!-- ==================== クイズ進行画面 ==================== -->
+        <div id="quiz-screen" class="hidden space-y-6">
+            <!-- 進捗メーター -->
+            <div class="flex justify-between items-center border-b border-[#8c2727]/30 pb-3">
+                <span id="quiz-progress" class="meiji-font text-base md:text-lg text-amber-900">第1問 / 14</span>
+                <div class="flex items-center gap-1">
+                    <span class="text-stone-600 text-xs font-bold">正解数:</span>
+                    <span id="score-counter" class="meiji-font text-xl text-[#8c2727]">0</span>
+                </div>
+            </div>
+
+            <!-- 問題文エリア -->
+            <div class="space-y-3">
+                <div id="quiz-genre" class="inline-block bg-[#8c2727] text-white text-[10px] font-bold px-2.5 py-0.5 rounded tracking-wider">
+                    政治の転換
+                </div>
+                <h2 id="quiz-question" class="text-base md:text-lg font-bold text-stone-800 leading-relaxed text-left">
+                    問題文がここに表示されます。
+                </h2>
+            </div>
+
+            <!-- 4択ボタンエリア -->
+            <div id="quiz-options" class="grid grid-cols-1 gap-3.5">
+                <!-- ボタンが動的に挿入されます -->
+            </div>
+
+            <!-- ヒント機能 -->
+            <div class="text-left">
+                <button id="hint-toggle-btn" class="text-xs text-blue-800 hover:underline font-bold transition">
+                    💡 史料・解説のヒントを見る
+                </button>
+                <div id="hint-box" class="hidden mt-2 p-3 bg-amber-50 border-l-4 border-amber-400 text-xs text-stone-700 rounded-r">
+                    ヒントがここに表示されます。
+                </div>
+            </div>
+
+            <!-- 回答後フィードバック -->
+            <div id="feedback-box" class="hidden p-4 rounded-xl border-2 border-[#8c2727] text-left space-y-2 bg-[#fdfaf2]">
+                <h3 id="feedback-result" class="meiji-font text-lg md:text-xl">正誤判定</h3>
+                <p id="feedback-explanation" class="text-xs md:text-sm text-stone-700 leading-relaxed">
+                    詳しい歴史解説がここに表示されます。
+                </p>
+            </div>
+
+            <!-- 進むボタン -->
+            <button id="next-btn" class="hidden meiji-font w-full bg-[#8c2727] hover:bg-[#a63232] text-white py-3.5 rounded-xl border border-white shadow-md transition-all">
+                次の局面へ進む ➔
+            </button>
+        </div>
+
+        <!-- ==================== 結果画面 ==================== -->
+        <div id="result-screen" class="hidden space-y-6 text-center">
+            <h2 class="meiji-font text-3xl md:text-4xl text-[#8c2727]">近代日本の礎（判定）</h2>
+            <div class="text-7xl text-center" id="result-emoji">🧭</div>
+
+            <div class="bg-[#f7f0e3] p-6 rounded-2xl border-2 border-[#8c2727] text-center space-y-2">
+                <p class="text-xs md:text-sm font-bold text-stone-500">あなたの正解率</p>
+                <p class="meiji-font text-4xl md:text-5xl text-[#8c2727]">
+                    <span id="result-score">0</span> <span class="text-xl text-stone-700">/ 14 問</span>
+                </p>
+                <p id="result-rank" class="meiji-font text-lg md:text-xl text-amber-900 pt-2 border-t border-[#8c2727]/30 mt-2">
+                    役職：明治新政府・参与
+                </p>
+            </div>
+
+            <p id="result-comment" class="text-xs md:text-sm text-stone-700 font-medium text-center leading-relaxed px-2">
+                コメントがここに表示されます。
+            </p>
+
+            <div class="text-center pt-2">
+                <button onclick="location.reload()" class="meiji-font bg-[#8c2727] hover:bg-[#a63232] text-white text-lg py-3.5 px-8 rounded-full border-2 border-white shadow-lg transition-all active:scale-95">
+                    再び明治維新へ（もう一度挑戦）
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==================== JavaScript & 音響エンジン ==================== -->
+    <script>
+        // --- Web Audio API を用いたシンセサイザー音響エンジン ---
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        let bgmIntervalId = null;
+        let isBgmPlaying = false;
+        let masterGain = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.setValueAtTime(0.25, audioCtx.currentTime); // 全体音量
+                masterGain.connect(audioCtx.destination);
+            }
+        }
+
+        // 効果音（SE）生成
+        function playSE(type) {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'correct') {
+                // 正解音: 「チンカラリン♪」と響く、文明開化を想起させる軽快なベルの音
+                const freqs = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C5, E5, G5, C6, E6
+                freqs.forEach((f, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, now + i * 0.04);
+                    gain.gain.setValueAtTime(0.12, now + i * 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(masterGain);
+                    osc.start(now + i * 0.04);
+                    osc.stop(now + i * 0.04 + 0.4);
+                });
+            } else if (type === 'incorrect') {
+                // 不正解音: 「ドォーン…」と沈む大砲風の和太鼓・下降重低音
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const filter = audioCtx.createBiquadFilter();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(140, now);
+                osc.frequency.linearRampToValueAtTime(45, now + 0.6);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(180, now);
+
+                gain.gain.setValueAtTime(0.35, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(masterGain);
+
+                osc.start(now);
+                osc.stop(now + 0.7);
+            } else if (type === 'click') {
+                // クリック音
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(554.37, now); // C#5
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                osc.connect(gain);
+                gain.connect(masterGain);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            }
+        }
+
+        // BGM生成（ヨナ抜き長音階：C, D, E, G, A による新時代の明るく華やかな文明開化ループ）
+        // コード進行: C -> Am -> F -> G
+        const bgmNotes = [
+            [261.63, 329.63, 392.00, 523.25], // C Major (C3, E3, G3, C4)
+            [220.00, 261.63, 329.63, 440.00], // A Minor (A2, C3, E3, A3)
+            [174.61, 261.63, 349.23, 523.25], // F Major (F2, C3, F3, C4)
+            [196.00, 293.66, 392.00, 493.88]  // G Major (G2, D3, G3, B3)
+        ];
+        let currentBgmIndex = 0;
+
+        function startBgm() {
+            if (!audioCtx) return;
+            if (isBgmPlaying) return;
+
+            isBgmPlaying = true;
+            document.getElementById('bgm-toggle').innerHTML = "<span>🔊 BGM: 入</span>";
+
+            function playBgmCycle() {
+                const now = audioCtx.currentTime;
+                const chords = bgmNotes[currentBgmIndex];
+
+                // 明るいピアノや琴をイメージした、ゆっくりとしたコードバッキング
+                chords.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    
+                    gain.gain.setValueAtTime(0, now);
+                    gain.gain.linearRampToValueAtTime(0.04, now + 1.2);
+                    gain.gain.setValueAtTime(0.04, now + 2.8);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 4.2);
+
+                    osc.connect(gain);
+                    gain.connect(masterGain);
+
+                    osc.start(now);
+                    osc.stop(now + 4.4);
+                });
+
+                // 新時代を告げるオルゴール風のチリンとした高音メロディ（ヨナ抜き長音階ベース）
+                const melodyNotes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+                for (let i = 0; i < 4; i++) {
+                    const pluckTime = now + 0.8 + (i * 0.9);
+                    const randNote = melodyNotes[Math.floor(Math.random() * melodyNotes.length)];
+                    
+                    const pluck = audioCtx.createOscillator();
+                    const pluckGain = audioCtx.createGain();
+                    
+                    pluck.type = 'sine';
+                    pluck.frequency.setValueAtTime(randNote, pluckTime);
+                    
+                    pluckGain.gain.setValueAtTime(0, pluckTime);
+                    pluckGain.gain.linearRampToValueAtTime(0.03, pluckTime + 0.04);
+                    pluckGain.gain.exponentialRampToValueAtTime(0.001, pluckTime + 1.0);
+                    
+                    pluck.connect(pluckGain);
+                    pluckGain.connect(masterGain);
+                    
+                    pluck.start(pluckTime);
+                    pluck.stop(pluckTime + 1.1);
+                }
+
+                currentBgmIndex = (currentBgmIndex + 1) % bgmNotes.length;
+            }
+
+            playBgmCycle();
+            bgmIntervalId = setInterval(playBgmCycle, 4500); // 4.5秒ごとにループ
+        }
+
+        function stopBgm() {
+            if (bgmIntervalId) {
+                clearInterval(bgmIntervalId);
+                bgmIntervalId = null;
+            }
+            isBgmPlaying = false;
+            document.getElementById('bgm-toggle').innerHTML = "<span>🔇 BGM: 切</span>";
+        }
+
+        // BGMトグルイベント
+        document.getElementById('bgm-toggle').addEventListener('click', () => {
+            initAudio();
+            if (isBgmPlaying) {
+                stopBgm();
+            } else {
+                startBgm();
+            }
+        });
+
+
+        // --- クイズのデータ（探究授業プリントNo.44に完全準拠） ---
+        const quizData = [
+            {
+                genre: "政権の返還",
+                q: "1867年10月14日、討幕派に先手を打つため、土佐藩の前藩主・山内豊信の建白に基づき、15代将軍・徳川慶喜が政権を朝廷に返還した出来事を何といいますか？",
+                o: ["大政奉還", "王政復古", "版籍奉還", "廃藩置県"],
+                a: 0,
+                hint: "将軍自らが朝廷に政権（大政）を上表（奉還）しました。公議政体構想（坂本龍馬、後藤象二郎ら）に基づくものです。",
+                desc: "15代将軍・徳川慶喜は、政権を朝廷に返しても、実質的な主導権を自分が握り続ける（公議政体）ことを狙って「大政奉還」を上表しました。"
+            },
+            {
+                genre: "クーデターの敢行",
+                q: "大政奉還の上表と同日の1867年12月9日、薩摩・長州らの討幕派が発した、摂政・関白・江戸幕府などの廃止と、新政府の「三職」設置などを宣言したクーデター的な命令は何ですか？",
+                o: ["王政復古の大号令", "五箇条の御誓文", "政体書", "五榜の掲示"],
+                a: 0,
+                hint: "これにより徳川慶喜を排除した新しい朝廷中心の政府（総裁・議定・参与の三職）が設置されました。",
+                desc: "「王政復古の大号令」により、天皇中心の新政府が樹立され、武家政治・幕府の廃止が明確に宣言されました。"
+            },
+            {
+                genre: "小御所会議",
+                q: "王政復古の大号令の夜に開かれ、徳川慶喜に対して、内大臣の官職を辞し（辞官）、領地を朝廷に返すこと（納地）を求めた会議を何といいますか？",
+                o: ["評定衆会議", "小御所会議", "五箇条会議", "大阪会議"],
+                a: 1,
+                hint: "山内豊信（土佐）らの慶喜擁護に対し、岩倉具視や西郷隆盛らが強硬に「辞官納地」を可決させた緊迫した会議です。",
+                desc: "「小御所会議」では、一連のクーデターの仕上げとして、慶喜に「辞官納地」を命令。これにより、武力衝突（戊辰戦争）への決定的な引き金が引かれました。"
+            },
+            {
+                genre: "戊辰戦争の開戦",
+                q: "1868年1月、京都郊外で旧幕府軍と新政府軍との間で勃発し、1年半に及ぶ戊辰戦争の開戦となった戦闘を何といいますか？",
+                o: ["上野戦争", "鳥羽・伏見の戦い", "会津戦争", "五稜郭の戦い"],
+                a: 1,
+                hint: "新政府軍は「錦の御旗」を掲げ、旧幕府軍を朝敵（朝廷の敵）として圧倒しました。",
+                desc: "「鳥羽・伏見の戦い」をもって戊辰戦争がスタート。新政府軍の近代的な洋式兵器や錦の御旗の権威により、旧幕府軍は敗退を余儀なくされました。"
+            },
+            {
+                genre: "戊辰戦争の終結",
+                q: "戊辰戦争において、西郷隆盛と勝海舟の会談によって江戸城が無血開城されたのち、1869年に榎本武揚らが降伏して戦争が完全終結した最後の戦地はどこでしょう？",
+                o: ["上野（寛永寺）", "会津若松城", "下関", "五稜郭（箱館）"],
+                a: 3,
+                hint: "北海道（蝦夷地）に蝦夷共和国を樹立しようと抵抗した榎本武揚ら旧幕府海軍の最後の拠点です。",
+                desc: "戊辰戦争は、鳥羽・伏見（1868.1）→ 江戸無血開城（1868.4）→ 上野戦争 → 会津戦争 → 五稜郭の戦い（1869.5）と進んで終結しました。"
+            },
+            {
+                genre: "明治新政府の方針",
+                q: "1868年3月、新政府が神前で誓う形式で発表した、日本の新しい国家建設の基本方針（五大方針）を何といいますか？",
+                o: ["五箇条の御誓文", "五榜の掲示", "政体書", "公議世論"],
+                a: 0,
+                hint: "由利公正が起草、福岡孝弟が修正、最終的に木戸孝允が「広く会議を興し、万機公論に決すべし」などの修正を行い、天皇が神々に誓う形式で出されました。",
+                desc: "「五箇条の御誓文」は新政府の基本方針です。開国和親や世論の尊重（公論の重視）などを広く内外に示しました。"
+            },
+            {
+                genre: "民衆への触れ書き",
+                q: "五箇条の御誓文の翌日、新政府が民衆に向けて掲げた、徒党・強訴の禁止、キリスト教の厳禁など旧幕府の政策を継承した5枚の高札を何といいますか？",
+                o: ["政体書", "五榜の掲示", "御触書", "万国公法"],
+                a: 1,
+                hint: "「五」という数字が目印です。新政府は、民衆に対しては従来どおりの厳しい制限（儒教徳目の強制など）を維持しました。",
+                desc: "「五榜の掲示」は民衆向けの統制です。特にキリスト教（邪宗門）の厳禁を維持したことは、後に欧米諸国から強い批判を浴びることになります。"
+            },
+            {
+                genre: "新官制の整備",
+                q: "1868年閏4月、アメリカ合衆国憲法を参考に、三権分立や官吏（役人）の互選などを取り入れた、新政府の官制・組織を規定した基本書は何ですか？",
+                o: ["大日本帝国憲法", "政体書", "太政官達", "五箇条の御誓文"],
+                a: 1,
+                hint: "副島種臣や福岡孝弟が起草しました。これにより最高官庁「太政官」の権限が強化されました。",
+                desc: "「政体書」は、太政官への三権（立法・行政・司法）の集中と、その内部での形式的な三権分立、さらには投票による官吏の選出（官吏公選）を定めました。"
+            },
+            {
+                genre: "首都と暦の変更",
+                q: "明治政府は、天皇一代の間に一つの元号しか使わないこと（一世一元の制）を定めるとともに、従来の都であった京都からどこへ遷都（東京遷都）を行いましたか？",
+                o: ["大坂", "横浜", "東京", "神戸"],
+                a: 2,
+                hint: "江戸を「東の京（東京）」と改め、ここに首都としての機能を移しました。",
+                desc: "「東京遷都」は1869年に本格化し、明治天皇が江戸城（現・皇居）に入城したことで、政治の中心が完全に東京へ移りました。"
+            },
+            {
+                genre: "有司専制",
+                q: "初期の明治政府は、少数の公家と「薩摩・長州・土佐・肥前」の4藩出身の実力者が政治の実権を握っていました。このような政府の体制を何と呼びますか？",
+                o: ["公議政体", "藩閥政府（有司専制）", "共和制政府", "独裁官僚制"],
+                a: 1,
+                hint: "西郷隆盛、大久保利通（薩摩）、木戸孝允、伊藤博文（長州）、板垣退助（土佐）、大隈重信（肥前）などがその代表格です。",
+                desc: "「藩閥政府（有司専制）」は、新政府の主要ポストを薩長土肥の4藩出身者が独占した状態を指し、のちに自由民権運動から強い批判を受けます。"
+            },
+            {
+                genre: "身分制度の改革",
+                q: "明治政府が行った、従来の「士農工商」の厳しい身分制度を整理し、皇族以外の「公家・大名」を華族、「武士」を士族、「農工商」を平民とし、職業や住居の自由を認めた改革方針を何といいますか？",
+                o: ["四民平等", "廃刀令", "版籍奉還", "身分解放令"],
+                a: 0,
+                hint: "平民にも名字（苗字）の使用を許可し、異なる身分間の結婚（通婚）も自由としました。",
+                desc: "「四民平等」により封建的な特権身分が整理され、近代的な国民国家の基礎がつくられました（ただし皇族・華族などの特権層は残りました）。"
+            },
+            {
+                genre: "戸籍の整備",
+                q: "1871年に制定された、日本初の全国統一的な編製戸籍で、身分登録や人口把握の基準となった戸籍を、その年の干支から何といいますか？",
+                o: ["壬申戸籍", "庚午年籍", "庚寅戸籍", "明治戸籍"],
+                a: 0,
+                hint: "1872年（明治5年）に編製された、「みずのえさる」の年にあたる戸籍です。",
+                desc: "「壬申戸籍（じんしんこせき）」は、四民平等に基づき、全国一律に国民を登録した初の近代的な戸籍です。"
+            },
+            {
+                genre: "差別の撤廃",
+                q: "1871年、従来の制度で「えた」「ひにん」などの不当な身分に置かれていた人々の称呼を廃止し、平民と同様の扱いにする（身分の解放）とした布告を何といいますか？",
+                o: ["徴兵令", "身分解放令（解放令）", "治安維持法", "版籍奉還"],
+                a: 1,
+                hint: "称呼（呼び名）と不当な差別的扱いを廃止する布告ですが、実質的な経済的支援がなかったため、社会的差別は長く残りました。",
+                desc: "明治政府が発した「身分解放令（解放令）」により、制度上の差別身分は廃止され平民（新平民とも呼ばれた）に編入されました。"
+            },
+            {
+                genre: "武士の特権廃止",
+                q: "新政府は財政難を解消するため、武士に支給されていた「秩禄（家禄と賞典禄）」を廃止し、代わりに一時金（国債）を渡して完全に武士の特権を奪いました。この一連の処分を何といいますか？",
+                o: ["徴兵令", "秩禄処分", "版籍奉還", "地租改正"],
+                a: 1,
+                hint: "1876年に「金禄公債証書」を発行して引き換え、これにより士族（武士）は最大の経済的基盤を失い、不満（士族の反乱）が高まりました。",
+                desc: "「秩禄処分（ちつろくしょぶん）」は明治政府最大の財政改革の一つ。これに加え「廃刀令（1876）」により武士の象徴である帯刀も禁じられ、武士という階級は名実ともに消滅しました。"
+            }
+        ];
+
+        // --- クイズの進行管理 ---
+        let currentQuestionIdx = 0;
+        let score = 0;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const hintToggleBtn = document.getElementById('hint-toggle-btn');
+        const hintBox = document.getElementById('hint-box');
+        const optionsContainer = document.getElementById('quiz-options');
+        const questionText = document.getElementById('quiz-question');
+        const progressText = document.getElementById('quiz-progress');
+        const scoreCounter = document.getElementById('score-counter');
+        const genreBadge = document.getElementById('quiz-genre');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackResult = document.getElementById('feedback-result');
+        const feedbackExplanation = document.getElementById('feedback-explanation');
+
+        // 開始ボタン
+        startBtn.addEventListener('click', () => {
+            initAudio();
+            playSE('click');
+            startBgm();
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+        });
+
+        // 設問読み込み
+        function loadQuestion() {
+            const currentData = quizData[currentQuestionIdx];
+            
+            progressText.innerText = `第 ${currentQuestionIdx + 1} 問 / ${quizData.length}`;
+            scoreCounter.innerText = score;
+            genreBadge.innerText = currentData.genre;
+            questionText.innerText = currentData.q;
+
+            // ヒント表示リセット
+            hintBox.classList.add('hidden');
+            hintBox.innerText = currentData.hint;
+            hintToggleBtn.innerText = "💡 史料・解説のヒントを見る";
+
+            feedbackBox.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            // 4択ボタンの生成
+            optionsContainer.innerHTML = '';
+            currentData.o.forEach((optionText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-4 rounded-xl text-stone-800 font-bold hover:shadow-lg text-xs md:text-sm";
+                btn.innerText = `${idx + 1}. ${optionText}`;
+                btn.onclick = () => selectOption(idx);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // ヒントトグル
+        hintToggleBtn.addEventListener('click', () => {
+            playSE('click');
+            if (hintBox.classList.contains('hidden')) {
+                hintBox.classList.remove('hidden');
+                hintToggleBtn.innerText = "💡 ヒントを隠す";
+            } else {
+                hintBox.classList.add('hidden');
+                hintToggleBtn.innerText = "💡 史料・解説のヒントを見る";
+            }
+        });
+
+        // 解答チェック
+        function selectOption(selectedIdx) {
+            const currentData = quizData[currentQuestionIdx];
+            const buttons = optionsContainer.querySelectorAll('button');
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            const isCorrect = (selectedIdx === currentData.a);
+
+            if (isCorrect) {
+                playSE('correct');
+                buttons[selectedIdx].classList.add('correct-choice');
+                score++;
+                scoreCounter.innerText = score;
+
+                feedbackBox.className = "p-4 rounded-xl border-2 border-emerald-700 bg-emerald-50 space-y-2 text-left";
+                feedbackResult.innerText = "🌸 見事正解なり！";
+                feedbackResult.className = "meiji-font text-lg text-emerald-800";
+            } else {
+                playSE('incorrect');
+                buttons[selectedIdx].classList.add('incorrect-choice');
+                buttons[currentData.a].classList.add('correct-choice'); // 正解の表示
+
+                feedbackBox.className = "p-4 rounded-xl border-2 border-red-700 bg-red-50 space-y-2 text-left";
+                feedbackResult.innerText = `⚔️ 不覚！正解は「${currentData.o[currentData.a]}」`;
+                feedbackResult.className = "meiji-font text-lg text-red-800";
+            }
+
+            feedbackExplanation.innerText = currentData.desc;
+            feedbackBox.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+
+            if (currentQuestionIdx === quizData.length - 1) {
+                nextBtn.innerText = "🏆 明治維新の果てに（結果を見る）➔";
+            }
+        }
+
+        // 次へボタン
+        nextBtn.addEventListener('click', () => {
+            playSE('click');
+            currentQuestionIdx++;
+
+            if (currentQuestionIdx < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        });
+
+        // 結果発表
+        function showResult() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            document.getElementById('result-score').innerText = score;
+
+            stopBgm();
+
+            const rankElement = document.getElementById('result-rank');
+            const commentElement = document.getElementById('result-comment');
+            const emojiElement = document.getElementById('result-emoji');
+
+            if (score === 14) {
+                emojiElement.innerText = "🎩";
+                rankElement.innerText = "格式：維新の三傑（大久保利通・木戸孝允級）";
+                commentElement.innerText = "非の打ち所がない完璧な知略です！戊辰戦争の流れから、新政府の超複雑な身分改革、財政問題（秩禄処分）まで完璧に理解しています。あなたが明治政府を率いれば、日本の近代化は10年早まったことでしょう！";
+            } else if (score >= 11) {
+                emojiElement.innerText = "🚲";
+                rankElement.innerText = "格式：明治新政府・参議（伊藤博文・大隈重信級）";
+                commentElement.innerText = "素晴らしい実力です！教科書レベルを超えた細部（政体書や秩禄処分の内容など）までよく覚えています。日本史探究の定期試験や大学入試でも無双できる実力です！間違えた箇所だけ軽くプリントで確認しておきましょう。";
+            } else if (score >= 7) {
+                emojiElement.innerText = "🏮";
+                rankElement.innerText = "格式：官職を得た有能な官僚（新政府の下級役人級）";
+                commentElement.innerText = "合格レベルに達しています！基本方針の五箇条の御誓文や、戊辰戦争の重要な戦地はしっかり覚えられていますね。差がつきやすい「政体書」や「秩禄処分のメカニズム」を復習するとさらに上のランクへいけます！";
+            } else {
+                emojiElement.innerText = "🌾";
+                rankElement.innerText = "格式：文明開化に驚く江戸の町人";
+                commentElement.innerText = "焦る必要はありません！大政奉還から明治新政府の誕生は、制度が二転三転し、用語も漢字が多く、日本史探究の中でも指折りの難関ポイントです。プリントNo.44の解説ストーリーをもう一回整理し、再度挑んでみましょう！";
+            }
+        }
+    </script>
+</body>
+</html>
